@@ -69,7 +69,12 @@ body {
   transition: 0.5s;
 }
 
-.selected,
+.sidebar li.selected {
+  background-color: var(
+    --color-light
+  ); /* Use a slightly darker color for selection */
+}
+
 .sidebar li:hover {
   background-color: var(--color-lightest);
 }
