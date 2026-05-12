@@ -69,14 +69,14 @@ body {
   transition: 0.5s;
 }
 
-.sidebar li.selected {
-  background-color: var(
-    --color-light
-  ); /* Use a slightly darker color for selection */
-}
-
 .sidebar li:hover {
   background-color: var(--color-lightest);
+}
+
+.sidebar li.selected {
+  background-color: var(
+    --color-medium
+  ); /* Make it more distinct for better visual feedback */
 }
 
 .sidebar li img {

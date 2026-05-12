@@ -28,9 +28,9 @@ function Button({ children, onClick }) {
 }
 
 export default function App() {
-  const [friends, setFriends] = React.useState(initialFriends);
-  const [showAddFriend, setShowAddFriend] = React.useState(false);
-  const [selectedFriend, setSelectedFriend] = React.useState(null);
+  const [friends, setFriends] = useState(initialFriends);
+  const [showAddFriend, setShowAddFriend] = useState(false);
+  const [selectedFriend, setSelectedFriend] = useState(null);
 
   function handleShowAddFriend() {
     setShowAddFriend((show) => !show);
@@ -49,6 +49,20 @@ export default function App() {
     setShowAddFriend(false);
   }
 
+  function handleSplitBill(value) {
+    if (!selectedFriend) return;
+
+    setFriends((friends) =>
+      friends.map((friend) =>
+        friend.id === selectedFriend.id
+          ? { ...friend, balance: friend.balance + value }
+          : friend,
+      ),
+    );
+
+    setSelectedFriend(null);
+  }
+
   return (
     <div className="app">
       <div className="sidebar">
@@ -65,14 +79,17 @@ export default function App() {
         </Button>
       </div>
 
-      {selectedFriend && <FormSplitBill selectedFriend={selectedFriend} />}
+      {selectedFriend && (
+        <FormSplitBill
+          selectedFriend={selectedFriend}
+          onSplitBill={handleSplitBill}
+        />
+      )}
     </div>
   );
 }
 
 function FriendList({ friends, onSelection, selectedFriend }) {
-  // const friends = initialFriends;
-
   return (
     <ul>
       {friends.map((friend) => (
@@ -116,8 +133,8 @@ function Friend({ friend, onSelection, selectedFriend }) {
 }
 
 function FormAddFriend({ onAddFriend }) {
-  const [name, setName] = React.useState("");
-  const [image, setImage] = React.useState("https://i.pravatar.cc/48");
+  const [name, setName] = useState("");
+  const [image, setImage] = useState("https://i.pravatar.cc/48");
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -132,7 +149,6 @@ function FormAddFriend({ onAddFriend }) {
       balance: 0,
     };
 
-    // console.log(newFriend);
     onAddFriend(newFriend);
 
     setName("");
@@ -159,21 +175,31 @@ function FormAddFriend({ onAddFriend }) {
   );
 }
 
-function FormSplitBill({ selectedFriend }) {
-  const [bill, setBill] = React.useState("");
-  const [paidByUser, setPaidByUser] = React.useState("");
+function FormSplitBill({ selectedFriend, onSplitBill }) {
+  const [bill, setBill] = useState("");
+  const [paidByUser, setPaidByUser] = useState("");
   const paidByFriend = bill ? bill - paidByUser : "";
-  const [whoIsPaying, setWhoIsPaying] = React.useState("user");
+  const [whoIsPaying, setWhoIsPaying] = useState("user");
 
+  function handleSubmit(e) {
+    e.preventDefault();
+
+    if (!bill || paidByUser === "") return;
+    onSplitBill(whoIsPaying === "user" ? paidByFriend : -paidByUser);
+    setBill("");
+    setPaidByUser("");
+  }
   return (
-    <form className="form-split-bill">
+    <form className="form-split-bill" onSubmit={handleSubmit}>
       <h2>Split a bill with {selectedFriend.name}</h2>
 
       <label>💰 Bill value</label>
       <input
         type="text"
         value={bill}
-        onChange={(e) => setBill(Number(e.target.value))}
+        onChange={(e) =>
+          setBill(e.target.value === "" ? "" : Number(e.target.value))
+        }
       />
 
       <label>🤑 Your expense</label>
@@ -182,7 +208,10 @@ function FormSplitBill({ selectedFriend }) {
         value={paidByUser}
         onChange={(e) =>
           setPaidByUser(
-            Number(e.target.value) >= bill ? bill : Number(e.target.value),
+            // Only cap the value if a bill has actually been entered
+            bill && Number(e.target.value) > bill
+              ? paidByUser
+              : Number(e.target.value),
           )
         }
       />
