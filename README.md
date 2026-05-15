@@ -1,3 +1,26 @@
+# About "Eat-'n-Split"
+
+This "Eat-'n-Split" application is a React-based utility designed to manage shared expenses between friends. It allows you to track who owes whom by managing a list of friends and splitting bills with a selected individual.
+
+## Logic Overview
+
+State Management: The application uses "Lifting State Up." The App component holds the primary state (friends, showAddFriend, and selectedFriend) because multiple sibling components (the list and the forms) need access to or need to modify this data.
+
+## The Balance System:
+
+A negative balance means you owe that friend.
+A positive balance means that friend owes you.
+A zero balance means you are even.
+
+## Bill Splitting Logic:
+
+If the User pays the full bill: The friend's balance increases by the amount the friend was supposed to pay (paidByFriend).
+If the Friend pays the full bill: The friend's balance decreases by the amount the user was supposed to pay (paidByUser).
+
+## Derived State:
+
+In FormSplitBill, the paidByFriend value is not stored in state. Instead, it is calculated automatically whenever bill or paidByUser changes. This ensures data consistency.
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
